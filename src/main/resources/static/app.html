@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FareSplit · Live demo</title>
+<style>
+  :root { --ink:#14201b; --muted:#5d6b64; --line:#dfe5e1; --bg:#f6f8f6; --card:#fff; --accent:#0b6b4f; --warn:#8a5a00; --warnbg:#fff6e0; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 26px; margin: 0 0 2px; letter-spacing: -0.01em; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 26px 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  textarea { width: 100%; height: 64px; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+  button { font: inherit; font-weight: 600; padding: 9px 20px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 12px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .stage { color: var(--muted); }
+  .banner { background: var(--warnbg); color: var(--warn); border: 1px solid #ecd9a6; border-radius: 8px; padding: 8px 12px; margin-top: 14px; }
+  .desks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .desk { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--card); }
+  .desk b { display: block; } .desk small { color: var(--muted); word-break: break-all; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #c9a227; }
+  .dot.done { background: var(--accent); } .dot.failed { background: #b3261e; }
+  .advice h3 { margin: 0 0 6px; font-size: 18px; } .advice ul { margin: 8px 0 0 18px; padding: 0; color: var(--muted); }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.best td { background: #eef7f2; } tr.base td { background: #f4f4f1; }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); margin-left: 6px; color: var(--muted); white-space: nowrap; }
+  details { margin-top: 4px; color: var(--muted); font-size: 13px; } details div { margin: 2px 0; }
+  pre { background: #12201a; color: #d6e4dc; padding: 12px; border-radius: 8px; font-size: 12px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--card); } .stat b { font-size: 18px; display: block; }
+  .pos { color: var(--accent); font-weight: 600; } .neg { color: #b3261e; }
+</style>
+</head>
+<body>
+<main>
+  <p style="margin:0 0 10px"><a href="/" style="color:var(--accent); text-decoration:none; font-weight:600">&larr; FareSplit home</a></p>
+  <h1>FareSplit live demo</h1>
+  <p class="sub">Is your multi-city ticket overpriced? Agents price it as one ticket, as separate tickets, and from each country on the route.</p>
+
+  <div class="card">
+    <textarea id="req">Singapore to Tokyo for 5 nights, then Seoul for 4 nights, then back to Singapore. Leaving 10 February 2027, 1 adult.</textarea>
+    <div class="row" style="margin-top:10px; flex-wrap:wrap; gap:10px">
+      <label>Already booked? Upload a ticket or booking image: <input type="file" id="ticketFile" accept="image/png,image/jpeg,image/webp"></label>
+      <button id="readTicket" type="button">Read ticket</button>
+      <label>Price paid <input id="paidAmount" type="number" min="0" step="0.01" style="width:110px; font:inherit; padding:6px"></label>
+      <label>Currency <input id="paidCurrency" maxlength="3" placeholder="SGD" style="width:60px; font:inherit; padding:6px; text-transform:uppercase"></label>
+    </div>
+    <div id="ticketNotes" class="sub" style="margin:8px 0 0"></div>
+    <div class="row"><button id="go">Find the cheapest way to buy</button><span class="stage" id="stage"></span></div>
+  </div>
+  <div id="banner"></div>
+  <div id="ticketSection" hidden><h2>Your ticket compared</h2><div class="card advice" id="ticketCompare"></div></div>
+
+  <div id="deskSection" hidden><h2>Country desks (one sub-agent and one sandbox each)</h2><div class="desks" id="desks"></div></div>
+  <div id="adviceSection" hidden><h2>Recommendation</h2><div class="card advice" id="advice"></div></div>
+  <div id="optionsSection" hidden><h2>Every way to buy this trip</h2><div class="tablewrap"><table id="options"></table></div></div>
+  <div id="statsSection" hidden><h2>Agent controls for this run</h2><div class="stats" id="stats"></div>
+    <div class="tablewrap" style="margin-top:10px"><table id="agents"></table></div></div>
+  <h2>Activity</h2><pre id="log">Waiting for a request.</pre>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = (cur, n) => n == null ? '–' : cur + ' ' + Number(n).toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const desks = {};
+
+function renderDesks() {
+  $('deskSection').hidden = false;
+  $('desks').innerHTML = Object.entries(desks).map(([m, d]) =>
+    `<div class="desk"><b><span class="dot ${esc(d.status)}"></span>${esc(m)} desk · ${esc(d.status)}</b><small>${esc(d.sandbox || '')}</small></div>`).join('');
+}
+
+function renderResult(r) {
+  const h = r.homeCurrency;
+  if (r.sampleData) $('banner').innerHTML = '<div class="banner"><b>Sample data.</b> No flight API key is set, so these prices are generated, not real fares.</div>';
+  if (r.warnings.length) $('banner').innerHTML += r.warnings.map(w => `<div class="banner">${esc(w)}</div>`).join('');
+  $('adviceSection').hidden = false;
+  $('advice').innerHTML = `<h3>${esc(r.advice.headline)}</h3><div>${esc(r.advice.recommendation)}</div>` +
+    `<ul>${r.advice.risks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` +
+    `<div style="margin-top:8px"><span class="tag">${r.advice.grounded ? 'every number checked against the quote ledger' : 'written by code: the model\'s text failed the check'}</span></div>`;
+  $('optionsSection').hidden = false;
+  $('options').innerHTML = '<tr><th></th><th>How to buy</th><th>Route</th><th>Pay in</th><th style="text-align:right">Total</th><th style="text-align:right">vs baseline</th></tr>' +
+    r.options.map((o, i) => {
+      const s = o.savingHome == null || o.baseline ? '' : Number(o.savingHome) >= 0
+        ? `<span class="pos">save ${money(h, o.savingHome)} (${o.savingPercent}%)</span>`
+        : `<span class="neg">${money(h, -o.savingHome)} more</span>`;
+      return `<tr class="${i === 0 ? 'best' : o.baseline ? 'base' : ''}"><td>${esc(o.id)}</td><td>${esc(o.strategy)}` +
+        `${i === 0 ? '<span class="tag">cheapest</span>' : ''}${o.baseline ? '<span class="tag">baseline</span>' : ''}` +
+        `<details><summary>${o.parts.length} ticket${o.parts.length > 1 ? 's' : ''}</summary>${o.parts.map(p => `<div>${esc(p)}</div>`).join('')}</details></td>` +
+        `<td>${esc(o.routePath)}</td><td>${esc(o.payIn)}</td><td class="num">${money(h, o.totalHome)}</td><td class="num">${s}</td></tr>`;
+    }).join('');
+  const u = r.usage;
+  $('statsSection').hidden = false;
+  $('stats').innerHTML = [
+    [u.searchesUsed + ' / ' + u.searchBudget, 'flight searches used / budget'], [u.cacheHits, 'searches served from cache'],
+    [u.quotesInLedger, 'quotes in the ledger'], [(u.promptTokens + u.completionTokens).toLocaleString(), 'LLM tokens, all agents'],
+    [u.executor, 'where skills ran'], [u.fxSource, 'exchange-rate source'],
+    [u.mainModel, 'model: intake and advisor'], [u.deskModel, 'model: country desks']
+  ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b>${esc(l)}</div>`).join('');
+  $('agents').innerHTML = '<tr><th>Agent</th><th>Ended by</th><th>LLM turns</th><th>Tool calls</th><th>Tokens</th><th>Code had to fill gaps</th></tr>' +
+    r.agents.map(a => `<tr><td>${esc(a.agent)}</td><td>${esc(a.stopReason)}</td><td>${a.steps}</td><td>${a.toolCalls}</td>` +
+      `<td>${(a.promptTokens + a.completionTokens).toLocaleString()}</td><td>${a.usedFallback ? 'yes' : 'no'}</td></tr>`).join('');
+}
+
+function handle(type, data) {
+  if (type === 'stage') $('stage').textContent = data + '…';
+  if (type === 'log') { $('log').textContent += `[${data.agent}] ${data.message}\n`; $('log').scrollTop = 1e9; }
+  if (type === 'plan') $('log').textContent += `[plan] routes ${data.routes.join(', ')} · desks ${data.markets.join(', ')}\n`;
+  if (type === 'ticket') {
+    const t = data, h = t.homeCurrency, cheaper = Number(t.differenceHome) > 0;
+    const paid = t.paidCurrency === h ? money(h, t.paidHome) : `${esc(t.paidCurrency)} ${Number(t.paidAmount).toFixed(2)} (about ${money(h, t.paidHome)})`;
+    $('ticketSection').hidden = false;
+    $('ticketCompare').innerHTML = `<p><b>You paid ${paid}.</b> The cheapest option found now is ${money(h, t.cheapestHome)}: ${esc(t.cheapestStrategy)}.</p>` +
+      (cheaper ? `<p><b>${money(h, t.differenceHome)} less (${esc(t.differencePercent)}%)</b> than your ticket.</p>`
+               : `<p><b>Your ticket was already cheaper</b> than anything found now, by ${money(h, Math.abs(Number(t.differenceHome)))}.</p>`) +
+      `<p class="sub">Fares change daily, so this compares today's prices with what you paid then. The price paid was read from your image or typed by you.</p>`;
+  }
+  if (type === 'desk') { desks[data.market] = data; renderDesks(); }
+  if (type === 'result') { $('stage').textContent = 'Done.'; renderResult(data); }
+  if (type === 'error') { $('stage').textContent = ''; $('banner').innerHTML = `<div class="banner"><b>Could not finish:</b> ${esc(data.message)}</div>`; }
+}
+
+$('go').onclick = async () => {
+  $('go').disabled = true; $('log').textContent = ''; $('banner').innerHTML = ''; $('stage').textContent = 'Starting…';
+  for (const k in desks) delete desks[k];
+  ['deskSection', 'adviceSection', 'optionsSection', 'statsSection', 'ticketSection'].forEach(id => $(id).hidden = true);
+  try {
+    const res = await fetch('/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ request: $('req').value, paidAmount: $('paidAmount').value ? Number($('paidAmount').value) : null, paidCurrency: $('paidCurrency').value || null }) });
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf('\n\n')) >= 0) {
+        const block = buf.slice(0, i); buf = buf.slice(i + 2);
+        const ev = (block.match(/^event:(.*)$/m) || [])[1]?.trim();
+        const data = block.split('\n').filter(l => l.startsWith('data:')).map(l => l.slice(5)).join('\n');
+        if (ev && data) handle(ev, JSON.parse(data));
+      }
+    }
+  } catch (e) { handle('error', { message: e.message }); }
+  $('go').disabled = false;
+};
+
+$('readTicket').onclick = async () => {
+  const f = $('ticketFile').files[0];
+  if (!f) { $('ticketNotes').textContent = 'Choose an image first.'; return; }
+  $('readTicket').disabled = true; $('ticketNotes').textContent = 'Reading the image…';
+  try {
+    const form = new FormData(); form.append('file', f);
+    const res = await fetch('/api/ticket', { method: 'POST', body: form });
+    const d = await res.json();
+    if (!res.ok) { $('ticketNotes').textContent = d.error || 'Could not read the image.'; }
+    else {
+      $('req').value = d.request;
+      $('paidAmount').value = d.paidAmount ?? ''; $('paidCurrency').value = d.paidCurrency ?? '';
+      $('ticketNotes').innerHTML = d.notes.map(esc).join('<br>');
+    }
+  } catch (e) { $('ticketNotes').textContent = e.message; }
+  $('readTicket').disabled = false;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+SIN,Singapore,sg,SGD
+KUL,Kuala Lumpur,my,MYR
+PEN,Penang,my,MYR
+BKK,Bangkok,th,THB
+HKT,Phuket,th,THB
+CNX,Chiang Mai,th,THB
+CGK,Jakarta,id,IDR
+DPS,Bali Denpasar,id,IDR
+MNL,Manila,ph,PHP
+CEB,Cebu,ph,PHP
+SGN,Ho Chi Minh City,vn,VND
+HAN,Hanoi,vn,VND
+DAD,Da Nang,vn,VND
+HKG,Hong Kong,hk,HKD
+TPE,Taipei,tw,TWD
+NRT,Tokyo Narita,jp,JPY
+HND,Tokyo Haneda,jp,JPY
+KIX,Osaka Kansai,jp,JPY
+FUK,Fukuoka,jp,JPY
+CTS,Sapporo,jp,JPY
+ICN,Seoul Incheon,kr,KRW
+PUS,Busan,kr,KRW
+PEK,Beijing,cn,CNY
+PVG,Shanghai,cn,CNY
+CAN,Guangzhou,cn,CNY
+DEL,Delhi,in,INR
+BOM,Mumbai,in,INR
+BLR,Bengaluru,in,INR
+MAA,Chennai,in,INR
+HYD,Hyderabad,in,INR
+CMB,Colombo,lk,LKR
+DXB,Dubai,ae,AED
+DOH,Doha,qa,QAR
+IST,Istanbul,tr,TRY
+LHR,London Heathrow,gb,GBP
+CDG,Paris,fr,EUR
+AMS,Amsterdam,nl,EUR
+FRA,Frankfurt,de,EUR
+MUC,Munich,de,EUR
+FCO,Rome,it,EUR
+MXP,Milan,it,EUR
+BCN,Barcelona,es,EUR
+MAD,Madrid,es,EUR
+ZRH,Zurich,ch,CHF
+VIE,Vienna,at,EUR
+SYD,Sydney,au,AUD
+MEL,Melbourne,au,AUD
+PER,Perth,au,AUD
+AKL,Auckland,nz,NZD
+JFK,New York,us,USD
+LAX,Los Angeles,us,USD
+SFO,San Francisco,us,USD
+SEA,Seattle,us,USD
+ORD,Chicago,us,USD
+YVR,Vancouver,ca,CAD
+YYZ,Toronto,ca,CAD

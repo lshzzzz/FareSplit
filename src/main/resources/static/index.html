@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FareSplit · Is your multi-city ticket overpriced?</title>
+<meta name="description" content="Describe a trip in one sentence. A team of agents prices it as one ticket, as separate tickets, and from each country on the route.">
+<style>
+  :root {
+    --ink:#14201b; --muted:#5d6b64; --line:#dfe5e1; --bg:#f6f8f6; --card:#fff;
+    --accent:#0b6b4f; --accent-dark:#084f3b; --deep:#0e1f19; --mint:#bfe8d6; --gold:#e9b949;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* nav */
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(14,31,25,.92); backdrop-filter: blur(8px); color: #fff; }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+  .logo { font-weight: 800; font-size: 19px; letter-spacing: -0.02em; text-decoration: none; display: flex; align-items: center; gap: 9px; }
+  .logo i { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--mint) 50%, var(--gold) 50%); display: inline-block; }
+  nav ul { list-style: none; display: flex; gap: 26px; margin: 0; padding: 0; align-items: center; }
+  nav ul a { text-decoration: none; color: #c5d6cd; font-size: 14px; }
+  nav ul a:hover { color: #fff; }
+  .btn { display: inline-block; text-decoration: none; font-weight: 700; padding: 12px 24px; border-radius: 10px; background: var(--gold); color: #1c1503; transition: transform .12s, box-shadow .12s; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(233,185,73,.35); }
+  .btn.small { padding: 7px 16px; font-size: 14px; border-radius: 8px; color: #1c1503; }
+  .btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.3); }
+  .btn.ghost:hover { box-shadow: none; border-color: #fff; }
+
+  /* hero */
+  header { background: radial-gradient(900px 500px at 85% -10%, #17503e 0%, transparent 60%), var(--deep); color: #fff; padding: 76px 0 84px; overflow: hidden; }
+  .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 52px; align-items: center; }
+  .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--mint); border: 1px solid rgba(191,232,214,.35); padding: 4px 12px; border-radius: 999px; margin-bottom: 20px; }
+  h1 { font-size: clamp(36px, 5.2vw, 56px); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 18px; }
+  h1 em { font-style: normal; color: var(--gold); }
+  .lead { font-size: 18px; color: #c5d6cd; max-width: 34em; margin: 0 0 30px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* hero result card */
+  .result { background: #fff; color: var(--ink); border-radius: 16px; padding: 20px; box-shadow: 0 30px 70px rgba(0,0,0,.4); transform: rotate(1.2deg); }
+  .result .ask { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+  .result .ask b { color: var(--ink); font-weight: 600; }
+  .opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); margin-top: 8px; font-size: 14px; }
+  .opt small { display: block; color: var(--muted); font-size: 12px; }
+  .opt .price { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+  .opt .price small { font-weight: 600; }
+  .opt.best { background: #eef7f2; border-color: #a9d8c3; }
+  .opt.best .price small { color: var(--accent); }
+  .opt.base .price small { color: var(--muted); }
+  .opt.worse .price small { color: #b3261e; }
+  .pill { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+  .pill.grey { background: #e4e7e4; color: var(--muted); }
+  .sample { font-size: 12px; color: var(--muted); margin: 12px 2px 0; }
+
+  /* sections */
+  section { padding: 76px 0; }
+  section.alt { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .kicker { font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 12px; }
+  .intro { color: var(--muted); max-width: 40em; margin: 0 0 38px; font-size: 17px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  section.alt .card { background: var(--bg); }
+  .card h3 { margin: 12px 0 6px; font-size: 18px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .num { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 800; display: grid; place-items: center; }
+
+  /* pipeline */
+  .pipe { display: grid; grid-template-columns: 1fr auto 1.5fr auto 1fr auto 1fr; gap: 12px; align-items: stretch; }
+  .step { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .step .who { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .step.agent .who { color: var(--accent); }
+  .step h3 { margin: 4px 0 6px; font-size: 17px; }
+  .step p { margin: 0; color: var(--muted); font-size: 14px; }
+  .arrow { align-self: center; color: #9aa8a1; font-size: 22px; }
+  .desks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+  .desks span { background: var(--deep); color: var(--mint); border-radius: 8px; font-size: 12px; font-weight: 700; text-align: center; padding: 8px 4px; }
+  .desks span small { display: block; color: #8fb3a3; font-weight: 500; font-size: 10.5px; }
+
+  /* trust */
+  .trust { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .trust .card { display: flex; gap: 16px; }
+  .check { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #e2f3eb; color: var(--accent); display: grid; place-items: center; font-weight: 800; }
+  .trust h3 { margin: 2px 0 4px; }
+
+  /* built with */
+  .stack { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .stack .card b { font-size: 19px; letter-spacing: -0.01em; }
+  .stack .card p { margin-top: 6px; }
+
+  /* closing */
+  .close { background: var(--deep); color: #fff; text-align: center; padding: 84px 0; }
+  .close h2 { margin-bottom: 10px; }
+  .close p { color: #c5d6cd; margin: 0 0 28px; font-size: 17px; }
+  footer { background: var(--deep); color: #8fa59b; font-size: 13px; padding: 22px 0 30px; border-top: 1px solid rgba(255,255,255,.08); text-align: center; }
+
+  @media (max-width: 880px) {
+    .hero, .grid3, .trust { grid-template-columns: 1fr; }
+    .stack { grid-template-columns: 1fr 1fr; }
+    .pipe { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); justify-self: center; }
+    .result { transform: none; }
+    nav ul li.hide { display: none; }
+    header { padding: 52px 0 60px; }
+    section { padding: 56px 0; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="/"><i></i>FareSplit</a>
+    <ul>
+      <li class="hide"><a href="#ways">What it does</a></li>
+      <li class="hide"><a href="#how">How it works</a></li>
+      <li class="hide"><a href="#trust">Why trust it</a></li>
+      <li><a class="btn small" href="/app.html">Live demo</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap hero">
+    <div>
+      <span class="eyebrow">Daytona HackSprint Singapore</span>
+      <h1>Is your multi-city ticket <em>overpriced?</em></h1>
+      <p class="lead">Describe your trip in one sentence. A team of AI agents prices it three different ways, from every country on the route, and tells you the cheapest way to buy it.</p>
+      <div class="cta">
+        <a class="btn" href="/app.html">Try the live demo &rarr;</a>
+        <a class="btn ghost" href="#how">See how it works</a>
+      </div>
+    </div>
+
+    <div class="result" aria-label="Example result">
+      <div class="ask"><b>&ldquo;</b>Singapore to Tokyo for 5 nights, then Seoul for 4 nights, then back to Singapore.<b>&rdquo;</b></div>
+      <div class="opt best">
+        <div>Separate tickets, each leg from its cheapest country <span class="pill">Cheapest</span><small>3 tickets &middot; pay in KRW + SGD</small></div>
+        <div class="price">SGD 1,302.88<small>save 18.9%</small></div>
+      </div>
+      <div class="opt">
+        <div>Separate tickets, all bought in Singapore<small>3 tickets &middot; pay in SGD</small></div>
+        <div class="price">SGD 1,338.71<small style="color:var(--accent)">save 16.6%</small></div>
+      </div>
+      <div class="opt base">
+        <div>One multi-city ticket, bought in Singapore <span class="pill grey">Baseline</span><small>1 ticket &middot; pay in SGD</small></div>
+        <div class="price">SGD 1,606.07<small>&nbsp;</small></div>
+      </div>
+      <div class="opt worse">
+        <div>One multi-city ticket, bought in Japan<small>1 ticket &middot; pay in JPY</small></div>
+        <div class="price">SGD 1,810.40<small>12.7% more</small></div>
+      </div>
+      <p class="sample">Example from a run on generated sample fares, not real prices.</p>
+    </div>
+  </div>
+</header>
+
+<section id="ways">
+  <div class="wrap">
+    <p class="kicker">What it does</p>
+    <h2>One trip, priced three ways</h2>
+    <p class="intro">The same flights can cost different amounts depending on how the ticket is put together and which country sells it. Nobody checks every combination by hand. FareSplit does.</p>
+    <div class="grid3">
+      <div class="card"><div class="num">1</div><h3>One multi-city ticket</h3><p>The whole trip on a single booking. This is the baseline most travellers buy without comparing.</p></div>
+      <div class="card"><div class="num">2</div><h3>Separate one-way tickets</h3><p>Each leg booked on its own. Often cheaper, with trade-offs FareSplit spells out before you buy.</p></div>
+      <div class="card"><div class="num">3</div><h3>From each country on the route</h3><p>Every country&rsquo;s local point of sale and currency, including a mix where each leg comes from wherever it is cheapest.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="alt">
+  <div class="wrap">
+    <p class="kicker">How it works</p>
+    <h2>Three kinds of agent, plain code in between</h2>
+    <p class="intro">Agents understand the request and explain the answer. Code plans the routes and does all the maths. Each country desk is a sub-agent running in parallel in its own Daytona sandbox.</p>
+    <div class="pipe">
+      <div class="step agent"><div class="who">Agent</div><h3>Intake</h3><p>Turns your sentence into a structured trip. Code validates airports and dates and sends problems back.</p></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step agent"><div class="who">Agents &middot; in parallel</div><h3>Country desks</h3><p>One per country, each with a fresh context and its own sandbox.</p>
+        <div class="desks"><span>SG desk<small>sandbox</small></span><span>JP desk<small>sandbox</small></span><span>KR desk<small>sandbox</small></span></div>
+      </div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><div class="who">Code</div><h3>Fare calculator</h3><p>Currency conversion, card fees, totals and ranking, from a ledger of every quote.</p></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step agent"><div class="who">Agent</div><h3>Advisor</h3><p>Explains the cheapest option and its risks. Every number is checked against the ledger.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="trust">
+  <div class="wrap">
+    <p class="kicker">Why trust it</p>
+    <h2>Built so agents can&rsquo;t make up a price</h2>
+    <p class="intro">The risks with agents are invented numbers and endless loops. FareSplit is designed around both.</p>
+    <div class="trust">
+      <div class="card"><div class="check">&check;</div><div><h3>Agents never write prices</h3><p>A desk answers with quote IDs only. Code checks each ID against the ledger and fills in the price.</p></div></div>
+      <div class="card"><div class="check">&check;</div><div><h3>No model arithmetic</h3><p>Conversions, fees, totals and savings are all computed in code, never by the model.</p></div></div>
+      <div class="card"><div class="check">&check;</div><div><h3>Grounded advice</h3><p>Any number in the advisor&rsquo;s text that is not on its fact sheet gets the answer rejected and retried.</p></div></div>
+      <div class="card"><div class="check">&check;</div><div><h3>Hard limits on every agent</h3><p>Caps on turns, tool calls, tokens and time, plus a search budget per run. If an agent fails, code fills the gap and the page says so.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="kicker">Built with</p>
+    <h2>The stack</h2>
+    <p class="intro">Built in a hackathon sprint, with the whole pipeline visible in the live demo.</p>
+    <div class="stack">
+      <div class="card"><b>Daytona</b><p>Isolates each country desk in its own sandbox, created per run and deleted after.</p></div>
+      <div class="card"><b>Qwen</b><p>The model behind the intake, desk and advisor agents.</p></div>
+      <div class="card"><b>Spring AI</b><p>Java 21 and Spring Boot run the agent loop, tools and web app.</p></div>
+      <div class="card"><b>Google Flights data</b><p>Per-country prices through SerpApi. Without a key, the demo uses sample fares and says so.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="close">
+  <div class="wrap">
+    <h2>See it price a trip, live</h2>
+    <p>Type a trip, watch the country desks run in parallel, and get a ranked answer.</p>
+    <a class="btn" href="/app.html">Try the live demo &rarr;</a>
+  </div>
+</div>
+<footer><div class="wrap">FareSplit &middot; built for the Daytona HackSprint Singapore</div></footer>
+
+</body>
+</html>
