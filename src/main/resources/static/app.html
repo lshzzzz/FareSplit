@@ -5,98 +5,307 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FareSplit · Live demo</title>
 <style>
-  :root { --ink:#14201b; --muted:#5d6b64; --line:#dfe5e1; --bg:#f6f8f6; --card:#fff; --accent:#0b6b4f; --warn:#8a5a00; --warnbg:#fff6e0; }
+  :root {
+    --ink:#14201b; --muted:#5d6b64; --line:#dfe5e1; --bg:#f6f8f6; --card:#fff;
+    --accent:#0b6b4f; --deep:#0e1f19; --mint:#bfe8d6; --gold:#e9b949; --red:#b3261e;
+    --warn:#7a5200; --warnbg:#fff6e0; --warnline:#ecd9a6;
+  }
   * { box-sizing: border-box; }
-  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
-  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
-  h1 { font-size: 26px; margin: 0 0 2px; letter-spacing: -0.01em; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 26px 0 8px; }
-  .sub { color: var(--muted); margin: 0 0 18px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-  textarea { width: 100%; height: 64px; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
-  button { font: inherit; font-weight: 600; padding: 9px 20px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: default; }
-  .row { display: flex; gap: 12px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
-  .stage { color: var(--muted); }
-  .banner { background: var(--warnbg); color: var(--warn); border: 1px solid #ecd9a6; border-radius: 8px; padding: 8px 12px; margin-top: 14px; }
-  .desks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-  .desk { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--card); }
-  .desk b { display: block; } .desk small { color: var(--muted); word-break: break-all; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #c9a227; }
-  .dot.done { background: var(--accent); } .dot.failed { background: #b3261e; }
-  .advice h3 { margin: 0 0 6px; font-size: 18px; } .advice ul { margin: 8px 0 0 18px; padding: 0; color: var(--muted); }
-  .tablewrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; background: var(--card); }
-  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  tr.best td { background: #eef7f2; } tr.base td { background: #f4f4f1; }
-  .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); margin-left: 6px; color: var(--muted); white-space: nowrap; }
-  details { margin-top: 4px; color: var(--muted); font-size: 13px; } details div { margin: 2px 0; }
-  pre { background: #12201a; color: #d6e4dc; padding: 12px; border-radius: 8px; font-size: 12px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 0; }
+  body { font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+  [hidden] { display: none !important; }
+
+  /* nav */
+  nav { background: var(--deep); color: #fff; }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+  .logo { font-weight: 800; font-size: 19px; letter-spacing: -0.02em; text-decoration: none; color: #fff; display: flex; align-items: center; gap: 9px; }
+  .logo i { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--mint) 50%, var(--gold) 50%); display: inline-block; }
+  nav a.back { color: #c5d6cd; text-decoration: none; font-size: 14px; }
+  nav a.back:hover { color: #fff; }
+
+  /* hero + search */
+  header { background: radial-gradient(800px 420px at 90% -20%, #17503e 0%, transparent 60%), var(--deep); color: #fff; padding: 40px 0 120px; }
+  h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 8px; }
+  h1 em { font-style: normal; color: var(--gold); }
+  header p { color: #c5d6cd; margin: 0; max-width: 36em; }
+  main.wrap { margin-top: -84px; padding-bottom: 80px; }
+  .search { background: var(--card); border-radius: 18px; padding: 22px; box-shadow: 0 20px 50px rgba(8,25,19,.22); }
+  .search label.field { display: block; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  textarea { width: 100%; height: 84px; font: inherit; font-size: 17px; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; resize: vertical; color: var(--ink); }
+  textarea:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(11,107,79,.14); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .chips span { font-size: 13px; color: var(--muted); }
+  .chip { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .booked { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .booked > b { font-size: 14px; }
+  .filebtn { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 10px; border: 1.5px dashed #b7c4bd; color: var(--accent); cursor: pointer; background: #f3f8f5; max-width: 260px; }
+  .filebtn:hover { border-color: var(--accent); }
+  .filebtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .paid { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+  .paid input { font: inherit; font-size: 14px; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 10px; color: var(--ink); }
+  #paidAmount { width: 110px; } #paidCurrency { width: 64px; text-transform: uppercase; }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  .btn2 { font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--accent); background: #fff; color: var(--accent); }
+  #ticketNotes { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .gorow { display: flex; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+  #go { font-weight: 700; font-size: 16px; padding: 13px 26px; border: 0; border-radius: 12px; background: var(--gold); color: #1c1503; transition: transform .12s, box-shadow .12s; }
+  #go:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(233,185,73,.4); }
+  #stage { color: var(--muted); font-size: 14px; }
+
+  /* banners */
+  .banner { background: var(--warnbg); color: var(--warn); border: 1px solid var(--warnline); border-radius: 12px; padding: 10px 14px; margin-top: 16px; font-size: 14px; }
+  .banner.err { background: #fdecea; color: #8c1d18; border-color: #f2b8b5; }
+
+  /* section headings */
+  h2 { font-size: 20px; letter-spacing: -0.01em; margin: 36px 0 4px; }
+  .h2sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+
+  /* stepper */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 22px; }
+  .stepi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 9px; }
+  .stepi i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; }
+  .stepi.on { border-color: var(--gold); color: var(--ink); font-weight: 600; }
+  .stepi.on i { border-color: var(--gold); border-top-color: transparent; animation: spin .8s linear infinite; }
+  .stepi.ok { color: var(--ink); }
+  .stepi.ok i { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  /* desks */
+  .desks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .desk { background: var(--deep); color: #fff; border-radius: 14px; padding: 14px 16px; }
+  .desk .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .desk .name { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .desk .flag { font-size: 22px; }
+  .st { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(233,185,73,.18); color: var(--gold); display: inline-flex; align-items: center; gap: 6px; }
+  .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .st.running::before { animation: pulse 1s infinite; }
+  .st.done { background: rgba(191,232,214,.16); color: var(--mint); }
+  .st.failed { background: rgba(242,184,181,.18); color: #f2b8b5; }
+  .desk small { display: block; margin-top: 8px; color: #8fb3a3; font: 11px/1.4 ui-monospace, Menlo, monospace; word-break: break-all; }
+
+  /* winner */
+  .winner { background: var(--card); border: 2px solid var(--accent); border-radius: 18px; overflow: hidden; margin-top: 30px; box-shadow: 0 14px 40px rgba(11,107,79,.12); }
+  .winner .head { display: grid; grid-template-columns: 1fr auto; gap: 20px; padding: 22px 24px; align-items: center; }
+  .tagline { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .winner h3 { font-size: 22px; letter-spacing: -0.02em; line-height: 1.2; margin: 6px 0 6px; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .bigprice { text-align: right; }
+  .bigprice b { font-size: clamp(28px, 4.4vw, 40px); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; display: block; line-height: 1.1; white-space: nowrap; }
+  .bigprice s { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .save { display: inline-block; margin-top: 6px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+  .winner .body { border-top: 1px solid var(--line); padding: 18px 24px 22px; background: #f9fbfa; }
+  .winner .body p { margin: 0 0 4px; }
+  .winner .body .headline { font-weight: 700; }
+  .risks { margin-top: 14px; background: var(--warnbg); border: 1px solid var(--warnline); border-radius: 12px; padding: 12px 16px; color: var(--warn); font-size: 14px; }
+  .risks b { display: block; margin-bottom: 4px; }
+  .risks ul { margin: 0; padding-left: 18px; }
+  .ground { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 12.5px; color: var(--accent); background: #e2f3eb; padding: 4px 11px; border-radius: 999px; font-weight: 600; }
+  .ground.no { color: var(--warn); background: var(--warnbg); }
+
+  /* ticket compare */
+  .tcard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; margin-top: 16px; }
+  .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; margin: 10px 0 12px; }
+  .vs div small { display: block; color: var(--muted); font-size: 13px; }
+  .vs div b { font-size: 26px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .vs .arrow { color: #9aa8a1; font-size: 22px; }
+  .tcard .verdict { font-weight: 700; }
+  .tcard .fine { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+
+  /* options */
+  .opt { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-top: 10px; }
+  .opt.best { border-color: #a9d8c3; background: #f3faf6; }
+  .opt .row1 { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: start; }
+  .opt .id { width: 34px; height: 34px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--muted); }
+  .opt.best .id { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .opt .what { font-weight: 600; }
+  .opt .sub { color: var(--muted); font-size: 13px; }
+  .opt .amt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .opt .amt b { display: block; font-size: 17px; }
+  .opt .amt small { font-size: 13px; font-weight: 600; }
+  .pos { color: var(--accent); } .neg { color: var(--red); } .mut { color: var(--muted); }
+  .pill { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+  .pill.grey { background: #e4e7e4; color: var(--muted); }
+  .bar { height: 6px; border-radius: 3px; background: #e8ece9; margin: 12px 0 0 46px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 3px; background: #b9c5be; }
+  .opt.best .bar i { background: var(--accent); }
+  .opt.base .bar i { background: var(--gold); }
+  details.parts { margin: 8px 0 0 46px; font-size: 13px; color: var(--muted); }
+  details.parts summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  details.parts div { margin: 4px 0; padding-left: 10px; border-left: 2px solid var(--line); }
+
+  /* under the hood */
+  details.hood { margin-top: 36px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 4px 20px; }
+  details.hood > summary { cursor: pointer; font-size: 18px; font-weight: 700; padding: 14px 0; letter-spacing: -0.01em; }
+  details.hood > summary small { font-weight: 400; color: var(--muted); font-size: 14px; margin-left: 6px; }
+  .hoodbody { padding-bottom: 20px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--card); } .stat b { font-size: 18px; display: block; }
-  .pos { color: var(--accent); font-weight: 600; } .neg { color: #b3261e; }
+  .stat { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--bg); font-size: 13px; color: var(--muted); }
+  .stat b { font-size: 19px; display: block; color: var(--ink); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .tablewrap { overflow-x: auto; margin-top: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .okc { color: var(--accent); font-weight: 600; } .badc { color: var(--red); font-weight: 600; }
+  h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 20px 0 8px; }
+  pre { background: #0e1f19; color: #cfe3d8; padding: 14px; border-radius: 12px; font: 12px/1.6 ui-monospace, Menlo, monospace; max-height: 280px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 0; }
+
+  @media (max-width: 700px) {
+    .steps { grid-template-columns: 1fr 1fr; }
+    .winner .head { grid-template-columns: 1fr; }
+    .bigprice { text-align: left; }
+    .vs { grid-template-columns: 1fr; } .vs .arrow { display: none; }
+    .bar, details.parts { margin-left: 0; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <p style="margin:0 0 10px"><a href="/" style="color:var(--accent); text-decoration:none; font-weight:600">&larr; FareSplit home</a></p>
-  <h1>FareSplit live demo</h1>
-  <p class="sub">Is your multi-city ticket overpriced? Agents price it as one ticket, as separate tickets, and from each country on the route.</p>
 
-  <div class="card">
-    <textarea id="req">Singapore to Tokyo for 5 nights, then Seoul for 4 nights, then back to Singapore. Leaving 10 February 2027, 1 adult.</textarea>
-    <div class="row" style="margin-top:10px; flex-wrap:wrap; gap:10px">
-      <label>Already booked? Upload a ticket or booking image: <input type="file" id="ticketFile" accept="image/png,image/jpeg,image/webp"></label>
-      <button id="readTicket" type="button">Read ticket</button>
-      <label>Price paid <input id="paidAmount" type="number" min="0" step="0.01" style="width:110px; font:inherit; padding:6px"></label>
-      <label>Currency <input id="paidCurrency" maxlength="3" placeholder="SGD" style="width:60px; font:inherit; padding:6px; text-transform:uppercase"></label>
-    </div>
-    <div id="ticketNotes" class="sub" style="margin:8px 0 0"></div>
-    <div class="row"><button id="go">Find the cheapest way to buy</button><span class="stage" id="stage"></span></div>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="/"><i></i>FareSplit</a>
+    <a class="back" href="/">&larr; Back to home</a>
   </div>
-  <div id="banner"></div>
-  <div id="ticketSection" hidden><h2>Your ticket compared</h2><div class="card advice" id="ticketCompare"></div></div>
+</nav>
 
-  <div id="deskSection" hidden><h2>Country desks (one sub-agent and one sandbox each)</h2><div class="desks" id="desks"></div></div>
-  <div id="adviceSection" hidden><h2>Recommendation</h2><div class="card advice" id="advice"></div></div>
-  <div id="optionsSection" hidden><h2>Every way to buy this trip</h2><div class="tablewrap"><table id="options"></table></div></div>
-  <div id="statsSection" hidden><h2>Agent controls for this run</h2><div class="stats" id="stats"></div>
-    <div class="tablewrap" style="margin-top:10px"><table id="agents"></table></div></div>
-  <h2>Activity</h2><pre id="log">Waiting for a request.</pre>
+<header>
+  <div class="wrap">
+    <h1>Price your trip <em>every way</em></h1>
+    <p>Describe a multi-city trip. Agents price it as one ticket, as separate tickets, and from each country on the route.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="search">
+    <label class="field" for="req">Your trip</label>
+    <textarea id="req">Singapore to Tokyo for 5 nights, then Seoul for 4 nights, then back to Singapore. Leaving 10 February 2027, 1 adult.</textarea>
+    <div class="chips">
+      <span>Try:</span>
+      <button class="chip" type="button" data-trip="Singapore to Tokyo for 5 nights, then Seoul for 4 nights, then back to Singapore. Leaving 10 February 2027, 1 adult.">Tokyo + Seoul</button>
+      <button class="chip" type="button" data-trip="Singapore to Bangkok for 4 nights, then Hong Kong for 4 nights, then back to Singapore. Leaving 3 March 2027, 2 adults.">Bangkok + Hong Kong</button>
+      <button class="chip" type="button" data-trip="Singapore to Sydney for 6 nights, then Auckland for 5 nights, then back to Singapore. Leaving 20 May 2027, 1 adult.">Sydney + Auckland</button>
+    </div>
+
+    <div class="booked">
+      <b>Already booked?</b>
+      <label class="filebtn"><input type="file" id="ticketFile" accept="image/png,image/jpeg,image/webp"><span id="fileName">Upload a ticket image</span></label>
+      <button id="readTicket" class="btn2" type="button" hidden>Read ticket</button>
+      <label class="paid">Paid <input id="paidAmount" type="number" min="0" step="0.01" placeholder="0.00"></label>
+      <label class="paid">in <input id="paidCurrency" maxlength="3" placeholder="SGD"></label>
+    </div>
+    <div id="ticketNotes"></div>
+
+    <div class="gorow">
+      <button id="go">Find the cheapest way to buy &rarr;</button>
+      <span id="stage"></span>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+
+  <div class="steps" id="steps" hidden>
+    <div class="stepi" data-step="0"><i>1</i>Understand the trip</div>
+    <div class="stepi" data-step="1"><i>2</i>Price in each country</div>
+    <div class="stepi" data-step="2"><i>3</i>Compare options</div>
+    <div class="stepi" data-step="3"><i>4</i>Write the advice</div>
+  </div>
+
+  <div id="deskSection" hidden>
+    <h2>Country desks</h2>
+    <p class="h2sub">One agent per country, each in its own Daytona sandbox, running in parallel.</p>
+    <div class="desks" id="desks"></div>
+  </div>
+
+  <div id="adviceSection" hidden><div class="winner" id="advice"></div></div>
+
+  <div id="ticketSection" hidden><div class="tcard" id="ticketCompare"></div></div>
+
+  <div id="optionsSection" hidden>
+    <h2>Every way to buy this trip</h2>
+    <p class="h2sub">Ranked from cheapest. Totals are in your home currency and include card fees.</p>
+    <div id="options"></div>
+  </div>
+
+  <details class="hood" id="hood" open>
+    <summary>Under the hood <small>agent controls and activity for this run</small></summary>
+    <div class="hoodbody">
+      <div id="statsSection" hidden>
+        <div class="stats" id="stats"></div>
+        <div class="tablewrap"><table id="agents"></table></div>
+      </div>
+      <h4>Activity</h4>
+      <pre id="log">Waiting for a request.</pre>
+    </div>
+  </details>
 </main>
+
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = (cur, n) => n == null ? '–' : cur + ' ' + Number(n).toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const desks = {};
+const regionNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
+const country = code => { try { return regionNames ? regionNames.of(code.toUpperCase()) : code; } catch (e) { return code; } };
+const flag = code => /^[a-z]{2}$/i.test(code) ? String.fromCodePoint(...[...code.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : '';
+const tickets = n => n + ' ticket' + (n > 1 ? 's' : '');
+
+function setStep(n) { // steps before n are done, n is running; n = 4 means all done
+  $('steps').hidden = false;
+  document.querySelectorAll('.stepi').forEach(el => {
+    const i = Number(el.dataset.step);
+    el.className = 'stepi' + (i < n ? ' ok' : i === n ? ' on' : '');
+    el.querySelector('i').textContent = i < n ? '✓' : i === n ? '' : i + 1;
+  });
+}
+function stepFor(text) {
+  if (/Understanding/i.test(text)) return 0;
+  if (/Pricing/i.test(text)) return 1;
+  if (/Comparing/i.test(text)) return 2;
+  if (/Writing/i.test(text)) return 3;
+  return null;
+}
 
 function renderDesks() {
   $('deskSection').hidden = false;
   $('desks').innerHTML = Object.entries(desks).map(([m, d]) =>
-    `<div class="desk"><b><span class="dot ${esc(d.status)}"></span>${esc(m)} desk · ${esc(d.status)}</b><small>${esc(d.sandbox || '')}</small></div>`).join('');
+    `<div class="desk"><div class="top"><span class="name"><span class="flag">${flag(m)}</span>${esc(country(m))} desk</span>` +
+    `<span class="st ${esc(d.status)}">${esc(d.status)}</span></div><small>${esc(d.sandbox || '')}</small></div>`).join('');
 }
 
 function renderResult(r) {
   const h = r.homeCurrency;
   if (r.sampleData) $('banner').innerHTML = '<div class="banner"><b>Sample data.</b> No flight API key is set, so these prices are generated, not real fares.</div>';
   if (r.warnings.length) $('banner').innerHTML += r.warnings.map(w => `<div class="banner">${esc(w)}</div>`).join('');
+
+  const best = r.options[0], base = r.options.find(o => o.baseline);
+  const saving = best && !best.baseline && best.savingHome != null && Number(best.savingHome) > 0;
   $('adviceSection').hidden = false;
-  $('advice').innerHTML = `<h3>${esc(r.advice.headline)}</h3><div>${esc(r.advice.recommendation)}</div>` +
-    `<ul>${r.advice.risks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` +
-    `<div style="margin-top:8px"><span class="tag">${r.advice.grounded ? 'every number checked against the quote ledger' : 'written by code: the model\'s text failed the check'}</span></div>`;
+  $('advice').innerHTML =
+    `<div class="head"><div><div class="tagline">Cheapest way to buy</div><h3>${esc(best ? best.strategy : r.advice.headline)}</h3>` +
+    (best ? `<div class="meta">${esc(best.routePath)} · ${tickets(best.parts.length)} · pay in ${esc(best.payIn)}</div>` : '') + `</div>` +
+    (best ? `<div class="bigprice"><b>${money(h, best.totalHome)}</b>` +
+      (saving && base ? `<s>${money(h, base.totalHome)}</s><br><span class="save">Save ${money(h, best.savingHome)} · ${esc(best.savingPercent)}%</span>` : '') + `</div>` : '') +
+    `</div><div class="body"><p class="headline">${esc(r.advice.headline)}</p><p>${esc(r.advice.recommendation)}</p>` +
+    (r.advice.risks.length ? `<div class="risks"><b>Before you buy</b><ul>${r.advice.risks.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '') +
+    `<span class="ground ${r.advice.grounded ? '' : 'no'}">${r.advice.grounded ? '✓ Every number checked against the quote ledger' : 'Written by code: the model\'s text failed the check'}</span></div>`;
+
+  const max = Math.max(...r.options.map(o => Number(o.totalHome) || 0), 1);
   $('optionsSection').hidden = false;
-  $('options').innerHTML = '<tr><th></th><th>How to buy</th><th>Route</th><th>Pay in</th><th style="text-align:right">Total</th><th style="text-align:right">vs baseline</th></tr>' +
-    r.options.map((o, i) => {
-      const s = o.savingHome == null || o.baseline ? '' : Number(o.savingHome) >= 0
-        ? `<span class="pos">save ${money(h, o.savingHome)} (${o.savingPercent}%)</span>`
-        : `<span class="neg">${money(h, -o.savingHome)} more</span>`;
-      return `<tr class="${i === 0 ? 'best' : o.baseline ? 'base' : ''}"><td>${esc(o.id)}</td><td>${esc(o.strategy)}` +
-        `${i === 0 ? '<span class="tag">cheapest</span>' : ''}${o.baseline ? '<span class="tag">baseline</span>' : ''}` +
-        `<details><summary>${o.parts.length} ticket${o.parts.length > 1 ? 's' : ''}</summary>${o.parts.map(p => `<div>${esc(p)}</div>`).join('')}</details></td>` +
-        `<td>${esc(o.routePath)}</td><td>${esc(o.payIn)}</td><td class="num">${money(h, o.totalHome)}</td><td class="num">${s}</td></tr>`;
-    }).join('');
+  $('options').innerHTML = r.options.map((o, i) => {
+    const s = o.baseline ? '' : o.savingHome == null ? '' : Number(o.savingHome) >= 0
+      ? `<small class="pos">save ${money(h, o.savingHome)} (${esc(o.savingPercent)}%)</small>`
+      : `<small class="neg">${money(h, -o.savingHome)} more</small>`;
+    return `<div class="opt ${i === 0 ? 'best' : o.baseline ? 'base' : ''}"><div class="row1"><div class="id">${esc(o.id)}</div>` +
+      `<div><div class="what">${esc(o.strategy)}${i === 0 ? '<span class="pill">Cheapest</span>' : ''}${o.baseline ? '<span class="pill grey">Baseline</span>' : ''}</div>` +
+      `<div class="sub">${esc(o.routePath)} · ${tickets(o.parts.length)} · pay in ${esc(o.payIn)}</div></div>` +
+      `<div class="amt"><b>${money(h, o.totalHome)}</b>${s}</div></div>` +
+      `<div class="bar"><i style="width:${(Number(o.totalHome) / max * 100).toFixed(1)}%"></i></div>` +
+      `<details class="parts"><summary>Show ${tickets(o.parts.length)}</summary>${o.parts.map(p => `<div>${esc(p)}</div>`).join('')}</details></div>`;
+  }).join('');
+
   const u = r.usage;
   $('statsSection').hidden = false;
   $('stats').innerHTML = [
@@ -106,32 +315,49 @@ function renderResult(r) {
     [u.mainModel, 'model: intake and advisor'], [u.deskModel, 'model: country desks']
   ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b>${esc(l)}</div>`).join('');
   $('agents').innerHTML = '<tr><th>Agent</th><th>Ended by</th><th>LLM turns</th><th>Tool calls</th><th>Tokens</th><th>Code had to fill gaps</th></tr>' +
-    r.agents.map(a => `<tr><td>${esc(a.agent)}</td><td>${esc(a.stopReason)}</td><td>${a.steps}</td><td>${a.toolCalls}</td>` +
+    r.agents.map(a => `<tr><td>${esc(a.agent)}</td><td class="${a.stopReason === 'COMPLETED' ? 'okc' : 'badc'}">${esc(a.stopReason)}</td><td>${a.steps}</td><td>${a.toolCalls}</td>` +
       `<td>${(a.promptTokens + a.completionTokens).toLocaleString()}</td><td>${a.usedFallback ? 'yes' : 'no'}</td></tr>`).join('');
 }
 
 function handle(type, data) {
-  if (type === 'stage') $('stage').textContent = data + '…';
+  if (type === 'stage') { $('stage').textContent = data + '…'; const n = stepFor(data); if (n != null) setStep(n); }
   if (type === 'log') { $('log').textContent += `[${data.agent}] ${data.message}\n`; $('log').scrollTop = 1e9; }
   if (type === 'plan') $('log').textContent += `[plan] routes ${data.routes.join(', ')} · desks ${data.markets.join(', ')}\n`;
   if (type === 'ticket') {
     const t = data, h = t.homeCurrency, cheaper = Number(t.differenceHome) > 0;
-    const paid = t.paidCurrency === h ? money(h, t.paidHome) : `${esc(t.paidCurrency)} ${Number(t.paidAmount).toFixed(2)} (about ${money(h, t.paidHome)})`;
+    const paid = t.paidCurrency === h ? money(h, t.paidHome) : `${esc(t.paidCurrency)} ${Number(t.paidAmount).toFixed(2)}`;
+    const about = t.paidCurrency === h ? '' : ` (about ${money(h, t.paidHome)})`;
     $('ticketSection').hidden = false;
-    $('ticketCompare').innerHTML = `<p><b>You paid ${paid}.</b> The cheapest option found now is ${money(h, t.cheapestHome)}: ${esc(t.cheapestStrategy)}.</p>` +
-      (cheaper ? `<p><b>${money(h, t.differenceHome)} less (${esc(t.differencePercent)}%)</b> than your ticket.</p>`
-               : `<p><b>Your ticket was already cheaper</b> than anything found now, by ${money(h, Math.abs(Number(t.differenceHome)))}.</p>`) +
-      `<p class="sub">Fares change daily, so this compares today's prices with what you paid then. The price paid was read from your image or typed by you.</p>`;
+    $('ticketCompare').innerHTML = `<div class="tagline">Your ticket compared</div>` +
+      `<div class="vs"><div><small>You paid${about}</small><b>${paid}</b></div><div class="arrow">&rarr;</div>` +
+      `<div><small>Cheapest found now</small><b class="${cheaper ? 'pos' : ''}">${money(h, t.cheapestHome)}</b></div></div>` +
+      (cheaper ? `<div class="verdict pos">${money(h, t.differenceHome)} less (${esc(t.differencePercent)}%) than your ticket: ${esc(t.cheapestStrategy)}.</div>`
+               : `<div class="verdict">Your ticket was already cheaper than anything found now, by ${money(h, Math.abs(Number(t.differenceHome)))}.</div>`) +
+      `<p class="fine">Fares change daily, so this compares today's prices with what you paid then. The price paid was read from your image or typed by you.</p>`;
   }
   if (type === 'desk') { desks[data.market] = data; renderDesks(); }
-  if (type === 'result') { $('stage').textContent = 'Done.'; renderResult(data); }
-  if (type === 'error') { $('stage').textContent = ''; $('banner').innerHTML = `<div class="banner"><b>Could not finish:</b> ${esc(data.message)}</div>`; }
+  if (type === 'result') { $('stage').textContent = 'Done.'; setStep(4); renderResult(data); $('advice').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  if (type === 'error') {
+    $('stage').textContent = '';
+    document.querySelectorAll('.stepi.on').forEach(el => { el.className = 'stepi'; el.querySelector('i').textContent = '!'; });
+    $('banner').innerHTML = `<div class="banner err"><b>Could not finish:</b> ${esc(data.message)}</div>`;
+  }
 }
+
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => { $('req').value = c.dataset.trip; });
+
+$('ticketFile').onchange = () => {
+  const f = $('ticketFile').files[0];
+  $('fileName').textContent = f ? f.name : 'Upload a ticket image';
+  $('readTicket').hidden = !f;
+  $('ticketNotes').textContent = '';
+};
 
 $('go').onclick = async () => {
   $('go').disabled = true; $('log').textContent = ''; $('banner').innerHTML = ''; $('stage').textContent = 'Starting…';
   for (const k in desks) delete desks[k];
   ['deskSection', 'adviceSection', 'optionsSection', 'statsSection', 'ticketSection'].forEach(id => $(id).hidden = true);
+  setStep(0);
   try {
     const res = await fetch('/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ request: $('req').value, paidAmount: $('paidAmount').value ? Number($('paidAmount').value) : null, paidCurrency: $('paidCurrency').value || null }) });
     const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
