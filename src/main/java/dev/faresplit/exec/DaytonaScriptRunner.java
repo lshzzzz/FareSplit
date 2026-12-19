@@ -39,6 +39,12 @@ public class DaytonaScriptRunner implements ScriptRunner {
     }
 
     @Override
+    public String putFile(String name, byte[] content) {
+        sandbox.fs.uploadFile(content, name);
+        return name;
+    }
+
+    @Override
     public void close() {
         try {
             sandbox.delete();

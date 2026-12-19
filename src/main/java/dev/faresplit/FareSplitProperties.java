@@ -8,6 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record FareSplitProperties(
         String executor,            // "daytona" = run skills in Daytona sandboxes, "local" = run them on this machine
         String serpapiKey,          // blank = sample data
+        String fetch,               // "runner" = scripts call the flight and FX APIs themselves, "host" = the app fetches and the scripts parse
         String daytonaApiKey,
         int maxMarkets,             // how many country desks (sub-agents) per run
         int maxParallelDesks,       // how many desks (and sandboxes) run at the same time
@@ -41,6 +42,11 @@ public record FareSplitProperties(
 
     public boolean sampleData() {
         return serpapiKey == null || serpapiKey.isBlank();
+    }
+
+    /** True when the app fetches live data and hands it to the scripts (for sandboxes without open internet). */
+    public boolean fetchOnHost() {
+        return "host".equalsIgnoreCase(fetch);
     }
 
     public boolean useDaytona() {

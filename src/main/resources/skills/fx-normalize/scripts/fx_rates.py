@@ -14,14 +14,19 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--base", required=True)
     p.add_argument("--sample", action="store_true")
+    p.add_argument("--response-file", help="raw open.er-api.com response fetched by the app; parse it instead of calling the API")
     a = p.parse_args()
     try:
         if a.sample:
             base = SAMPLE_PER_USD[a.base]
             out = {"base": a.base, "rates": {c: v / base for c, v in SAMPLE_PER_USD.items()}, "source": "sample"}
         else:
-            with urllib.request.urlopen("https://open.er-api.com/v6/latest/" + a.base, timeout=30) as resp:
-                data = json.load(resp)
+            if a.response_file:
+                with open(a.response_file, encoding="utf-8") as f:
+                    data = json.load(f)
+            else:
+                with urllib.request.urlopen("https://open.er-api.com/v6/latest/" + a.base, timeout=30) as resp:
+                    data = json.load(resp)
             if data.get("result") != "success":
                 raise RuntimeError(str(data)[:200])
             out = {"base": a.base, "rates": data["rates"], "source": "open.er-api.com"}

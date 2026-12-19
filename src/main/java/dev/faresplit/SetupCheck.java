@@ -35,12 +35,23 @@ public class SetupCheck implements CommandLineRunner {
             String out = runner.run("fx_rates.py", List.of("--base", "SGD", "--sample"), Map.of());
             System.out.println("    OK: " + runner.id() + " ran a skill script (" + out.length() + " bytes back)");
             if (!props.sampleData()) {
-                String live = runner.run("search_flights.py", List.of("--mode", "oneway", "--legs",
-                        "[{\"from\":\"SIN\",\"to\":\"KUL\",\"date\":\"" + java.time.LocalDate.now().plusDays(30) + "\"}]",
-                        "--gl", "sg", "--currency", "SGD"), Map.of("SERPAPI_KEY", props.serpapiKey()));
+                java.time.LocalDate date = java.time.LocalDate.now().plusDays(30);
+                List<String> searchArgs = new java.util.ArrayList<>(List.of("--mode", "oneway", "--legs",
+                        "[{\"from\":\"SIN\",\"to\":\"KUL\",\"date\":\"" + date + "\"}]", "--gl", "sg", "--currency", "SGD"));
+                Map<String, String> searchEnv = Map.of("SERPAPI_KEY", props.serpapiKey());
+                if (props.fetchOnHost()) { // the app fetches, the runner only parses
+                    Map<String, String> q = new java.util.LinkedHashMap<>();
+                    q.put("engine", "google_flights"); q.put("hl", "en"); q.put("gl", "sg"); q.put("currency", "SGD");
+                    q.put("adults", "1"); q.put("api_key", props.serpapiKey()); q.put("type", "2");
+                    q.put("departure_id", "SIN"); q.put("arrival_id", "KUL"); q.put("outbound_date", date.toString());
+                    byte[] response = dev.faresplit.flights.HostFetch.get(dev.faresplit.flights.HostFetch.url("https://serpapi.com/search.json", q));
+                    searchArgs.addAll(List.of("--response-file", runner.putFile("serp-check.json", response)));
+                    searchEnv = Map.of();
+                }
+                String live = runner.run("search_flights.py", searchArgs, searchEnv);
                 boolean good = live.contains("\"error\": null") && !live.contains("\"options\": []");
                 ok &= good;
-                System.out.println("2/3 Flight API from that runner: " + (good ? "OK, live fares returned (1 search used)"
+                System.out.println("2/3 Flight API " + (props.fetchOnHost() ? "fetched by the app, parsed in that runner: " : "from that runner: ") + (good ? "OK, live fares returned (1 search used)"
                         : "FAILED: " + live.substring(0, Math.min(300, live.length()))));
             } else {
                 System.out.println("2/3 Flight API: SERPAPI_KEY is blank, so the app will use SAMPLE data.");

@@ -117,7 +117,7 @@ Open http://localhost:8080.
 - **Not yet run against live services.** The pipeline is verified with a scripted model and sample fares. Daytona, Qwen and SerpApi calls are written against their SDKs and docs but have not been exercised with real keys.
 - **SerpApi details to confirm on first live run:** that `gl` changes prices, and that the price on a multi-city result is the total for the whole trip. The app treats it as the total.
 - **Quota:** one run uses up to 24 searches (3 countries × 2 orders × 4 searches). SerpApi's free tier is reported as about 250 a month. Lower `faresplit.max-markets` or keep the city order fixed to use 12.
-- **Daytona network:** on Daytona's lower tiers sandboxes have restricted internet access, so the flight API call from inside a sandbox may be blocked. If so, set `FARESPLIT_EXECUTOR=local`, or ask Daytona at the event for a tier with open network access.
+- **Daytona network:** on Daytona's lower tiers sandboxes have restricted internet access, so the flight API call from inside a sandbox may be blocked. If so, set `FARESPLIT_FETCH=host`: the app fetches the flight and exchange-rate data and each desk's sandbox still parses it. (Or set `FARESPLIT_EXECUTOR=local`, or ask Daytona for a tier with open network access.)
 - **Sample fares are generated**, so the savings they show mean nothing.
 - Point-of-sale differences in Google Flights data may be small. Airline sites can differ more, and some refuse foreign cards.
 - 56 major airports are supported (`resources/airports.csv`); add rows for more.

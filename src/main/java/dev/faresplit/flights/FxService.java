@@ -38,7 +38,12 @@ public class FxService {
 
     public Rates fetch(ScriptRunner runner, String base) {
         List<String> args = new ArrayList<>(List.of("--base", base));
-        if (props.sampleData()) args.add("--sample");
+        if (props.sampleData()) {
+            args.add("--sample");
+        } else if (props.fetchOnHost()) {
+            byte[] response = HostFetch.get("https://open.er-api.com/v6/latest/" + base);
+            args.addAll(List.of("--response-file", runner.putFile("fx-" + base + ".json", response)));
+        }
         String raw = runner.run("fx_rates.py", args, Map.of());
         JsonNode node = json.readTree(raw.substring(Math.max(0, raw.indexOf('{'))));
         if (!node.path("error").isNull()) {

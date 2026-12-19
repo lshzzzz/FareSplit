@@ -65,7 +65,11 @@ def live(mode, legs, gl, currency, adults):
                        "outbound_date": legs[0]["date"]})
     url = "https://serpapi.com/search.json?" + urllib.parse.urlencode(params)
     with urllib.request.urlopen(url, timeout=45) as resp:
-        data = json.load(resp)
+        return parse(json.load(resp), currency)
+
+
+def parse(data, currency):
+    """Turns a raw SerpApi Google Flights response into the option list."""
     if data.get("error"):
         raise RuntimeError(data["error"])
     options = []
@@ -91,11 +95,15 @@ def main():
     p.add_argument("--currency", required=True)
     p.add_argument("--adults", type=int, default=1)
     p.add_argument("--sample", action="store_true")
+    p.add_argument("--response-file", help="raw SerpApi response fetched by the app; parse it instead of calling the API")
     a = p.parse_args()
     legs = json.loads(a.legs)
     try:
         if a.sample:
             out = {"source": "sample", "options": sample(a.mode, legs, a.gl, a.currency, a.adults), "error": None}
+        elif a.response_file:
+            with open(a.response_file, encoding="utf-8") as f:
+                out = {"source": "serpapi", "options": parse(json.load(f), a.currency), "error": None}
         else:
             out = {"source": "serpapi", "options": live(a.mode, legs, a.gl, a.currency, a.adults), "error": None}
     except Exception as e:  # report, never crash: the caller decides what to do

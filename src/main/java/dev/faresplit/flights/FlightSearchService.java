@@ -35,6 +35,35 @@ public class FlightSearchService {
         this.json = json;
     }
 
+    /** The same request the skill script builds, for when the app fetches on the sandbox's behalf. */
+    String serpApiUrl(Kind kind, List<Leg> legs, Market market, int adults) {
+        Map<String, String> q = new LinkedHashMap<>();
+        q.put("engine", "google_flights");
+        q.put("hl", "en");
+        q.put("gl", market.country());
+        q.put("currency", market.currency());
+        q.put("adults", String.valueOf(adults));
+        q.put("api_key", props.serpapiKey());
+        if (kind == Kind.MULTI_CITY) {
+            List<Map<String, String>> mc = new ArrayList<>();
+            for (Leg l : legs) {
+                Map<String, String> m = new LinkedHashMap<>();
+                m.put("departure_id", l.from());
+                m.put("arrival_id", l.to());
+                m.put("date", l.date().toString());
+                mc.add(m);
+            }
+            q.put("type", "3");
+            q.put("multi_city_json", json.writeValueAsString(mc));
+        } else {
+            q.put("type", "2");
+            q.put("departure_id", legs.get(0).from());
+            q.put("arrival_id", legs.get(0).to());
+            q.put("outbound_date", legs.get(0).date().toString());
+        }
+        return HostFetch.url("https://serpapi.com/search.json", q);
+    }
+
     public SearchResult search(RunContext ctx, ScriptRunner runner, Market market, Route route, Kind kind,
             int legNumber, int adults) {
         List<Leg> legs = kind == Kind.MULTI_CITY ? route.legs() : List.of(route.legs().get(legNumber - 1));
@@ -64,10 +93,15 @@ public class FlightSearchService {
             Map<String, String> env = new LinkedHashMap<>();
             if (props.sampleData()) {
                 args.add("--sample");
-            } else {
+            } else if (!props.fetchOnHost()) {
                 env.put("SERPAPI_KEY", props.serpapiKey());
             }
             try {
+                if (!props.sampleData() && props.fetchOnHost()) {
+                    byte[] response = HostFetch.get(serpApiUrl(kind, legs, market, adults));
+                    String file = runner.putFile("serp-" + Integer.toHexString(cacheKey.hashCode()) + ".json", response);
+                    args.addAll(List.of("--response-file", file));
+                }
                 raw = runner.run("search_flights.py", args, env);
             } catch (Exception e) {
                 return new SearchResult(List.of(), "SEARCH_FAILED: " + e.getMessage());

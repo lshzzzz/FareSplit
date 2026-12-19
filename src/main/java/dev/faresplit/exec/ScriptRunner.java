@@ -10,6 +10,9 @@ public interface ScriptRunner extends AutoCloseable {
 
     String run(String script, List<String> args, Map<String, String> env);
 
+    /** Puts a data file where this runner's scripts can read it. Returns the path to pass to the script. */
+    String putFile(String name, byte[] content);
+
     @Override
     void close();
 

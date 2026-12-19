@@ -60,5 +60,16 @@ public class LocalScriptRunner implements ScriptRunner {
     }
 
     @Override
+    public String putFile(String name, byte[] content) {
+        try {
+            Path file = dir.resolve(name);
+            Files.write(file, content);
+            return file.toString();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Override
     public void close() {}
 }
